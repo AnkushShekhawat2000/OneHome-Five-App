@@ -1,90 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, StatusTag } from '../components/ui.jsx'
+import { useWorkspace } from '../context/WorkspaceContext.jsx'
 import './Clients.css'
-
-const initialClients = [
-  {
-    id: 1,
-    name: 'Acme Technologies',
-    industry: 'Enterprise Software',
-    contact: 'Rahul Sharma',
-    email: 'rahul@acme.com',
-    initials: 'AT',
-    avatar: 'https://i.pravatar.cc/100?img=12',
-    projects: 1,
-    unpaid: 50000,
-    message: 'Today · 11:30 AM',
-    status: 'Active',
-    lastMessage: 'We have reviewed the homepage design. Please make some changes to the hero section before final approval.',
-    phone: '+91 98765 43210',
-    location: 'Mumbai, India',
-  },
-  {
-    id: 2,
-    name: 'TechCorp',
-    industry: 'B2B Cloud Infrastructure',
-    contact: 'Amit Kapoor',
-    email: 'amit@techcorp.io',
-    initials: 'TC',
-    avatar: 'https://i.pravatar.cc/100?img=13',
-    projects: 1,
-    unpaid: 85000,
-    message: 'Today · 9:45 AM',
-    status: 'Active',
-    lastMessage: 'The latest project update looks good. Please share the revised delivery timeline.',
-    phone: '+91 98765 12345',
-    location: 'Bengaluru, India',
-  },
-  {
-    id: 3,
-    name: 'Nova Solutions',
-    industry: 'Fintech Operations',
-    contact: 'Priya Nair',
-    email: 'priya@novasolutions.in',
-    initials: 'NS',
-    avatar: 'https://i.pravatar.cc/100?img=47',
-    projects: 1,
-    unpaid: 40000,
-    message: '22 Dec · 6:05 PM',
-    status: 'Onboarding',
-    lastMessage: 'We have completed the onboarding documents. Looking forward to getting started.',
-    phone: '+91 98765 67890',
-    location: 'Pune, India',
-  },
-  {
-    id: 4,
-    name: 'Vertex Logistics',
-    industry: 'Supply Chain & Fleet',
-    contact: 'Vikram Mehta',
-    email: 'v.mehta@vertexlog.in',
-    initials: 'VM',
-    avatar: null,
-    projects: 1,
-    unpaid: 0,
-    message: '19 Dec · 1:30 PM',
-    status: 'Active',
-    lastMessage: 'Everything is on track. We will share the remaining requirements shortly.',
-    phone: '+91 98765 11111',
-    location: 'Delhi, India',
-  },
-  {
-    id: 5,
-    name: 'Lumen Health',
-    industry: 'Digital Diagnostics',
-    contact: 'Ananya Rao',
-    email: 'ananya@lumenhealth.co',
-    initials: 'AR',
-    avatar: null,
-    projects: 1,
-    unpaid: 62000,
-    message: 'Yesterday · 6:40 PM',
-    status: 'At Risk',
-    lastMessage: 'We have some concerns regarding the project timeline and pending deliverables.',
-    phone: '+91 98765 22222',
-    location: 'Hyderabad, India',
-  },
-]
 
 const filters = ['All clients', 'Active', 'Onboarding', 'At Risk']
 
@@ -111,7 +29,7 @@ function ClientAvatar({ client }) {
 
 export default function Clients() {
   const navigate = useNavigate()
-  const [clients, setClients] = useState(initialClients)
+  const { clients, setClients, projects, invoices } = useWorkspace()
   const [activeFilter, setActiveFilter] = useState('All clients')
   const [search, setSearch] = useState('')
   const [selectedClient, setSelectedClient] = useState(null)
@@ -229,8 +147,8 @@ export default function Clients() {
                   <td>
                     <div className="contact-info"><strong>{client.contact}</strong><span>{client.email}</span></div>
                   </td>
-                  <td className="project-count">{client.projects}</td>
-                  <td className="unpaid-amount">{formatCurrency(client.unpaid)}</td>
+                  <td className="project-count">{projects.filter((project) => project.client === client.name).length}</td>
+                  <td className="unpaid-amount">{formatCurrency(invoices.filter((invoice) => invoice.client === client.name && invoice.status !== 'Paid').reduce((sum, invoice) => sum + invoice.amount, 0))}</td>
                   <td className="message-date">{client.message}</td>
                   <td><StatusBadge status={client.status} /></td>
                   <td>
@@ -313,8 +231,8 @@ export default function Clients() {
               <StatusBadge status={selectedClient.status} />
             </div>
             <div className="client-360-stats">
-              <div><span>Projects</span><strong>{selectedClient.projects}</strong></div>
-              <div><span>Unpaid amount</span><strong>{formatCurrency(selectedClient.unpaid)}</strong></div>
+              <div><span>Projects</span><strong>{projects.filter((project) => project.client === selectedClient.name).length}</strong></div>
+              <div><span>Unpaid amount</span><strong>{formatCurrency(invoices.filter((invoice) => invoice.client === selectedClient.name && invoice.status !== 'Paid').reduce((sum, invoice) => sum + invoice.amount, 0))}</strong></div>
             </div>
             <section className="last-message-card">
               <span className="modal-eyebrow">LAST MESSAGE FROM CLIENT</span>
@@ -322,8 +240,8 @@ export default function Clients() {
               <span className="message-time">{selectedClient.message} · {selectedClient.contact}</span>
             </section>
             <div className="client-360-modules">
-              <div><span className="module-icon projects-icon">P</span><div><strong>Projects</strong><span>{selectedClient.projects} associated projects</span></div></div>
-              <div><span className="module-icon finance-icon">₹</span><div><strong>Finance</strong><span>{formatCurrency(selectedClient.unpaid)} outstanding</span></div></div>
+              <div><span className="module-icon projects-icon">P</span><div><strong>Projects</strong><span>{projects.filter((project) => project.client === selectedClient.name).length} associated projects</span></div></div>
+              <div><span className="module-icon finance-icon">₹</span><div><strong>Finance</strong><span>{formatCurrency(invoices.filter((invoice) => invoice.client === selectedClient.name && invoice.status !== 'Paid').reduce((sum, invoice) => sum + invoice.amount, 0))} outstanding</span></div></div>
               <div><span className="module-icon hiring-icon">H</span><div><strong>Hiring</strong><span>View associated hiring records</span></div></div>
               <div><span className="module-icon sales-icon">S</span><div><strong>Sales</strong><span>View associated opportunities</span></div></div>
             </div>

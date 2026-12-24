@@ -1,97 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button, StatusTag } from '../components/ui.jsx'
+import { useWorkspace } from '../context/WorkspaceContext.jsx'
 import './ClientDetails.css'
-
-const techCorpClient = {
-  name: 'TechCorp',
-  contact: 'Amit Kapoor',
-  role: 'Director of Engineering',
-  email: 'amit@techcorp.io',
-  phone: '+91 98112 77041',
-}
-
-const acmeClient = {
-  name: 'Acme Technologies',
-  contact: 'Rahul Sharma',
-  role: 'VP Product',
-  email: 'rahul@acme.com',
-  phone: '+91 98765 43210',
-}
-
-const novaClient = {
-  name: 'Nova Solutions',
-  contact: 'Priya Nair',
-  role: 'Operations Director',
-  email: 'priya@novasolutions.in',
-  phone: '+91 98765 67890',
-}
-
-const vertexClient = {
-  name: 'Vertex Logistics',
-  contact: 'Vikram Mehta',
-  role: 'COO',
-  email: 'v.mehta@vertexlog.in',
-  phone: '+91 98765 11111',
-}
-
-const lumenClient = {
-  name: 'Lumen Health',
-  contact: 'Ananya Rao',
-  role: 'Program Director',
-  email: 'ananya@lumenhealth.co',
-  phone: '+91 98765 22222',
-}
-
-const clientProfiles = {
-  1: acmeClient,
-  2: techCorpClient,
-  3: novaClient,
-  4: vertexClient,
-  5: lumenClient,
-}
-
-const projects = [
-  {
-    name: 'Mobile App v2',
-    progress: 60,
-    completed: '3 of 5 tasks completed',
-    status: 'Review',
-    waiting: [
-      { text: 'Client SSO security review', type: 'client' },
-      { text: 'Write App Store release notes', type: 'us' },
-    ],
-  },
-]
-
-const invoices = [
-  { id: 'INV-102', description: 'Mobile App v2 — Beta Delivery', amount: '₹85,000', due: '27 Dec', status: 'Pending' },
-]
-
-const candidates = [
-  { name: 'Siddharth Joshi', position: 'Backend Developer (Node.js)', date: '19 Dec', status: 'Selected' },
-]
-
-const deals = [
-  { name: 'Annual Support Retainer', amount: '₹1,50,000', status: 'Proposal', waiting: 'Waiting on client' },
-]
-
-const initialMessages = [
-  {
-    sender: 'Amit Kapoor',
-    source: 'Slack',
-    date: 'Today · 9:45 AM',
-    project: 'Mobile App v2',
-    message: 'The mobile build runs smoothly on iOS 18. Our security lead is reviewing the SSO error states today and should send final sign-off before our 3:30 PM sync.',
-  },
-  {
-    sender: 'Alex Morgan',
-    source: 'Email',
-    date: 'Yesterday · 4:20 PM',
-    project: 'Mobile App v2',
-    message: 'We have completed the latest beta build. Please review the release notes and share your feedback.',
-  },
-]
 
 const checklist = [
   { id: 1, text: 'Share iOS test flight build link and release notes', type: 'us' },
@@ -116,15 +27,34 @@ function SectionCard({ title, count, children, onView }) {
 export default function ClientDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const client = clientProfiles[id] ?? techCorpClient
+  const {
+    clients,
+    projects: allProjects,
+    invoices: allInvoices,
+    candidates: allCandidates,
+    deals: allDeals,
+    messages,
+    setMessages,
+  } = useWorkspace()
+  const client = clients.find((item) => String(item.id) === String(id)) ?? clients[0]
+  const projects = allProjects.filter((project) => project.client === client.name)
+  const invoices = allInvoices.filter((invoice) => invoice.client === client.name)
+  const candidates = allCandidates.filter((candidate) => candidate.client === client.name)
+  const deals = allDeals.filter((deal) => deal.account === client.name)
+  const messageList = messages[String(client.id)] ?? [{
+    sender: client.contact,
+    source: 'Workspace',
+    date: client.message,
+    project: projects[0]?.name ?? 'General',
+    message: client.lastMessage,
+  }]
+  const lastClientMessage = messageList.find((message) => message.sender !== 'You') ?? messageList[0]
   const [activeTab, setActiveTab] = useState('Overview')
   const [completed, setCompleted] = useState([1])
   const [showMessage, setShowMessage] = useState(false)
   const [messageMode, setMessageMode] = useState('log')
   const [messageText, setMessageText] = useState('')
   const [callStarted, setCallStarted] = useState(false)
-  const [messageList, setMessageList] = useState(initialMessages)
-  const [lastClientMessage] = useState(initialMessages[0])
   const [search, setSearch] = useState('')
 
   const waitingUs = useMemo(
@@ -165,40 +95,48 @@ export default function ClientDetails() {
   function sendMessage(event) {
     event.preventDefault()
     if (!messageText.trim()) return
-    setMessageList((previous) => [{
-      sender: 'You',
-      source: 'Workspace',
-      date: 'Just now',
-      project: 'General',
-      message: messageText,
-    }, ...previous])
+    setMessages((previous) => ({
+      ...previous,
+      [String(client.id)]: [{
+        sender: 'You',
+        source: 'Workspace',
+        date: 'Just now',
+        project: projects[0]?.name ?? 'General',
+        message: messageText,
+      }, ...(previous[String(client.id)] ?? messageList)],
+    }))
     setMessageText('')
     setShowMessage(false)
     setActiveTab('Messages')
   }
 
   function renderProject() {
-    return projects.map((project) => (
-      <div className="detail-item" key={project.name}>
-        <div className="detail-item-top">
-          <div><h4>{project.name}</h4><p>{project.completed}</p></div>
-          <StatusTag tone="secondary">{project.status}</StatusTag>
+    return projects.map((project) => {
+      const completedTasks = project.tasks.filter((task) => task.status === 'Completed').length
+      const progress = project.tasks.length ? (completedTasks / project.tasks.length) * 100 : 0
+      const waiting = project.tasks.filter((task) => task.waiting)
+      return (
+        <div className="detail-item" key={project.name}>
+          <div className="detail-item-top">
+            <div><h4>{project.name}</h4><p>{completedTasks} of {project.tasks.length} tasks completed</p></div>
+            <StatusTag tone="secondary">{project.status}</StatusTag>
+          </div>
+          <div className="detail-progress"><div style={{ width: `${progress}%` }} /></div>
+          {waiting.map((task) => (
+            <p className={`waiting-line ${task.waiting === 'Client' ? 'client' : 'us'}`} key={task.id}>
+              <span>●</span> {task.waiting === 'Client' ? 'Waiting on client' : 'Waiting on us'} · {task.name}
+            </p>
+          ))}
         </div>
-        <div className="detail-progress"><div style={{ width: `${project.progress}%` }} /></div>
-        {project.waiting.map((item) => (
-          <p className={`waiting-line ${item.type}`} key={item.text}>
-            <span>●</span> {item.type === 'client' ? 'Waiting on client' : 'Waiting on us'} · {item.text}
-          </p>
-        ))}
-      </div>
-    ))
+      )
+    })
   }
 
   function renderFinance() {
     return invoices.map((invoice) => (
       <div className="detail-item" key={invoice.id}>
         <div className="detail-item-top">
-          <div><h4>{invoice.id} <span className="muted">·</span> {invoice.amount}</h4><p>{invoice.description}</p><p className="muted">Due {invoice.due} · Waiting on client</p></div>
+          <div><h4>{invoice.id} <span className="muted">·</span> ₹{invoice.amount.toLocaleString('en-IN')}</h4><p>{invoice.description}</p><p className="muted">Due {invoice.dueDate} · Waiting on client</p></div>
           <StatusTag tone="warning">{invoice.status}</StatusTag>
         </div>
       </div>
@@ -209,8 +147,8 @@ export default function ClientDetails() {
     return candidates.map((candidate) => (
       <div className="detail-item" key={candidate.name}>
         <div className="detail-item-top">
-          <div><h4>{candidate.name}</h4><p>{candidate.position} · {candidate.date}</p></div>
-          <StatusTag tone="success">{candidate.status}</StatusTag>
+          <div><h4>{candidate.name}</h4><p>{candidate.position} · {candidate.interview}</p></div>
+          <StatusTag tone="success">{candidate.stage}</StatusTag>
         </div>
       </div>
     ))
@@ -220,8 +158,8 @@ export default function ClientDetails() {
     return deals.map((deal) => (
       <div className="detail-item" key={deal.name}>
         <div className="detail-item-top">
-          <div><h4>{deal.name}</h4><p>{deal.amount}</p><p className="muted">{deal.waiting}</p></div>
-          <StatusTag tone="secondary">{deal.status}</StatusTag>
+          <div><h4>{deal.name}</h4><p>₹{deal.value.toLocaleString('en-IN')}</p><p className="muted">{deal.waiting}</p></div>
+          <StatusTag tone="secondary">{deal.stage}</StatusTag>
         </div>
       </div>
     ))
@@ -265,7 +203,7 @@ export default function ClientDetails() {
             <div>
               <div className="client-name-row"><h1>{client.name}</h1><StatusTag tone="success">Active</StatusTag></div>
               <div className="client-subtitle">
-                <span>{client.contact}</span><span>·</span><span>{client.role}</span><span>·</span>
+                <span>{client.contact}</span><span>·</span><span>{client.role ?? 'Primary contact'}</span><span>·</span>
                 <a href={`mailto:${client.email}`}>{client.email}</a><span>·</span><a href={`tel:${client.phone}`}>{client.phone}</a>
               </div>
               {id && <small className="client-id">Client ID: {id}</small>}
@@ -283,14 +221,14 @@ export default function ClientDetails() {
             <Button variant="secondary" onClick={openReply}>Reply</Button>
           </div>
           <blockquote>“{lastClientMessage.message}”</blockquote>
-          <p className="message-author">— {lastClientMessage.sender}, {client.role}</p>
+          <p className="message-author">— {lastClientMessage.sender}, {client.role ?? 'Primary contact'}</p>
         </section>
 
         <div className="client-detail-stats">
           <div><span>Waiting on us</span><strong>{waitingUs} items</strong></div>
           <div><span>Waiting on client</span><strong>{waitingClient} items</strong></div>
-          <div><span>Unpaid invoices</span><strong>₹85,000</strong></div>
-          <div><span>Open deal pipeline</span><strong>₹1,50,000</strong></div>
+          <div><span>Unpaid invoices</span><strong>₹{invoices.filter((invoice) => invoice.status !== 'Paid').reduce((sum, invoice) => sum + invoice.amount, 0).toLocaleString('en-IN')}</strong></div>
+          <div><span>Open deal pipeline</span><strong>₹{deals.filter((deal) => !['Won', 'Lost'].includes(deal.stage)).reduce((sum, deal) => sum + deal.value, 0).toLocaleString('en-IN')}</strong></div>
         </div>
 
         <section className="call-prep-banner">
@@ -307,10 +245,10 @@ export default function ClientDetails() {
           {tabs.map((tab) => (
             <button type="button" key={tab} className={activeTab === tab ? 'active' : ''} onClick={() => setActiveTab(tab)}>
               {tab}
-              {tab === 'Projects' && <span>1</span>}
-              {tab === 'Finance' && <span>1</span>}
-              {tab === 'Hiring' && <span>1</span>}
-              {tab === 'Sales' && <span>1</span>}
+              {tab === 'Projects' && <span>{projects.length}</span>}
+              {tab === 'Finance' && <span>{invoices.length}</span>}
+              {tab === 'Hiring' && <span>{candidates.length}</span>}
+              {tab === 'Sales' && <span>{deals.length}</span>}
               {tab === 'Messages' && <span>{messageList.length}</span>}
             </button>
           ))}

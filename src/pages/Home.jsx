@@ -1,118 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui.jsx'
+import { useWorkspace } from '../context/WorkspaceContext.jsx'
 import './Home.css'
-
-const initialActions = [
-  {
-    id: 1,
-    module: 'Projects',
-    client: 'Acme Technologies',
-    title: 'Update hero section copy & screenshot',
-    description: 'Rahul asked to tighten hero copy and swap screenshot before final approval.',
-    owner: 'Maya Lin',
-    waitingFor: 'us',
-    due: 'Due today',
-    overdue: false,
-    done: false,
-  },
-  {
-    id: 2,
-    module: 'Projects',
-    client: 'Lumen Health',
-    title: 'Send patient portal QA checklist',
-    description: 'Lumen Health paused retainer release until updated QA plan is shared.',
-    owner: 'Neha Kulkarni',
-    waitingFor: 'us',
-    due: '1d overdue',
-    overdue: true,
-    done: false,
-  },
-  {
-    id: 3,
-    module: 'Hiring',
-    client: 'Acme Technologies',
-    title: 'Schedule React Developer technical interview',
-    description: 'Aman Verma cleared screening for Acme Technologies staffing request.',
-    owner: 'Jordan Patel',
-    waitingFor: 'us',
-    due: 'Due today',
-    overdue: false,
-    done: false,
-  },
-  {
-    id: 4,
-    module: 'Sales',
-    client: 'Kestrel Retail',
-    title: 'Prepare discovery deck for Kestrel Retail',
-    description: 'Send tailored scope estimate ahead of Friday qualification call.',
-    owner: 'Alex Morgan',
-    waitingFor: 'us',
-    due: '2d',
-    overdue: false,
-    done: false,
-  },
-  {
-    id: 5,
-    module: 'Projects',
-    client: 'Acme Technologies',
-    title: 'Final homepage design approval',
-    description: 'Waiting on Rahul Sharma to confirm final direction on Website Redesign.',
-    owner: 'Rahul Sharma',
-    waitingFor: 'client',
-    due: '1d overdue',
-    overdue: true,
-    done: false,
-  },
-  {
-    id: 6,
-    module: 'Finance',
-    client: 'Nova Solutions',
-    title: 'Invoice INV-103 payment overdue (₹40,000)',
-    description: 'Nova Solutions finance team promised settlement by Friday morning.',
-    owner: 'Priya Nair',
-    waitingFor: 'client',
-    due: '1d overdue',
-    overdue: true,
-    done: false,
-  },
-  {
-    id: 7,
-    module: 'Sales',
-    client: 'Acme Technologies',
-    title: 'Mobile App Expansion proposal feedback',
-    description: 'Acme Technologies reviewing ₹2,00,000 expansion proposal before signing.',
-    owner: 'Rahul Sharma',
-    waitingFor: 'client',
-    due: 'Due today',
-    overdue: false,
-    done: false,
-  },
-  {
-    id: 8,
-    module: 'Clients',
-    client: 'TechCorp',
-    title: 'SSO security review sign-off',
-    description: 'TechCorp security lead reviewing error states before App Store submission.',
-    owner: 'Amit Kapoor',
-    waitingFor: 'client',
-    due: 'Due today',
-    overdue: false,
-    done: false,
-  },
-  {
-    id: 9,
-    module: 'Finance',
-    client: 'Lumen Health',
-    title: 'Invoice INV-106 overdue (₹62,000)',
-    description: 'Lumen Health holding payment pending QA timeline alignment.',
-    owner: 'Ananya Rao',
-    waitingFor: 'client',
-    due: '1d overdue',
-    overdue: true,
-    done: false,
-  },
-]
 
 const initialCalls = [
   { id: 1, client: 'Acme Technologies', contact: 'Rahul Sharma', time: '12:00 PM', minutes: 10 },
@@ -250,7 +140,7 @@ function AddActionModal({ onClose, onAdd }) {
 
 export default function Home() {
   const navigate = useNavigate()
-  const [actions, setActions] = useState(initialActions)
+  const { actions, setActions } = useWorkspace()
   const [nudgedIds, setNudgedIds] = useState([])
   const [calls] = useState(initialCalls)
   const [activeTab, setActiveTab] = useState('All open')

@@ -1,22 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Button } from '../components/ui.jsx'
+import { useWorkspace } from '../context/WorkspaceContext.jsx'
 import './Finance.css'
-
-const initialInvoices = [
-  { id: 'INV-101', client: 'Acme Technologies', description: 'Website Redesign — Milestone 2 (Development)', dueDate: '25 Dec', amount: 50000, status: 'Pending' },
-  { id: 'INV-102', client: 'TechCorp', description: 'Mobile App v2 — Beta Delivery', dueDate: '27 Dec', amount: 85000, status: 'Pending' },
-  { id: 'INV-103', client: 'Nova Solutions', description: 'Analytics Dashboard — Final Handover', dueDate: '18 Dec', amount: 40000, status: 'Overdue' },
-  { id: 'INV-104', client: 'Acme Technologies', description: 'Website Redesign — Milestone 1 (Discovery & UI)', dueDate: '26 Nov', amount: 75000, status: 'Paid' },
-  { id: 'INV-105', client: 'Vertex Logistics', description: 'Fleet Dispatch Portal — Q4 Pilot', dueDate: '15 Dec', amount: 120000, status: 'Paid' },
-  { id: 'INV-106', client: 'Lumen Health', description: 'Patient Booking Portal — Monthly Retainer', dueDate: '16 Dec', amount: 62000, status: 'Overdue' },
-]
 
 function formatCurrency(amount) {
   return `₹${Number(amount).toLocaleString('en-IN')}`
 }
 
 function Finance() {
-  const [invoices, setInvoices] = useState(initialInvoices)
+  const { invoices, setInvoices, setClients, setActions } = useWorkspace()
   const [activeTab, setActiveTab] = useState('All invoices')
   const [search, setSearch] = useState('')
   const [showModal, setShowModal] = useState(false)
@@ -46,9 +38,22 @@ function Finance() {
   })
 
   function markAsPaid(id) {
-    setInvoices((previous) => previous.map((invoice) =>
-      invoice.id === id ? { ...invoice, status: 'Paid' } : invoice,
+    const invoice = invoices.find((item) => item.id === id)
+    setInvoices((previous) => previous.map((item) =>
+      item.id === id ? { ...item, status: 'Paid' } : item,
     ))
+    if (invoice) {
+      setActions((previous) => previous.map((item) =>
+        item.module === 'Finance' && item.title.includes(invoice.id)
+          ? { ...item, done: true, overdue: false }
+          : item,
+      ))
+      setClients((previous) => previous.map((client) =>
+        client.name === invoice.client
+          ? { ...client, unpaid: Math.max(0, client.unpaid - invoice.amount), status: client.unpaid - invoice.amount <= 0 ? 'Active' : client.status }
+          : client,
+      ))
+    }
   }
 
   function handleCreateInvoice(event) {

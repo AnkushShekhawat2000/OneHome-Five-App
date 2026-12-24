@@ -1,14 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Button } from '../components/ui.jsx'
+import { useWorkspace } from '../context/WorkspaceContext.jsx'
 import './Sales.css'
-
-const initialDeals = [
-  { id: 1, name: 'Mobile App Expansion', account: 'Acme Technologies', source: 'Existing Account', followUp: '24 Dec', value: 200000, stage: 'Negotiation', waiting: 'Waiting on client' },
-  { id: 2, name: 'Annual Support Retainer', account: 'TechCorp', source: 'Existing Account', followUp: '27 Dec', value: 150000, stage: 'Proposal', waiting: 'Waiting on client' },
-  { id: 3, name: 'Phase 2 Automated Billing', account: 'Nova Solutions', source: 'Existing Account', followUp: '18 Dec', value: 80000, stage: 'Won', waiting: '' },
-  { id: 4, name: 'Inventory Analytics Suite', account: 'Kestrel Retail (Prospect)', source: 'Inbound Website', followUp: '26 Dec', value: 180000, stage: 'Qualified', waiting: 'Waiting on us' },
-  { id: 5, name: 'Field Operations App', account: 'Orbit Energy (Prospect)', source: 'Partner Referral', followUp: '29 Dec', value: 240000, stage: 'Lead', waiting: 'Waiting on us' },
-]
 
 const stages = ['Lead', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost']
 const tabs = ['All deals', 'Lead', 'Proposal', 'Negotiation', 'Won']
@@ -18,7 +11,7 @@ function formatMoney(amount) {
 }
 
 export default function Sales() {
-  const [deals, setDeals] = useState(initialDeals)
+  const { deals, setDeals, setActions } = useWorkspace()
   const [activeTab, setActiveTab] = useState('All deals')
   const [search, setSearch] = useState('')
   const [showModal, setShowModal] = useState(false)
@@ -50,6 +43,14 @@ export default function Sales() {
   }), [deals, activeTab, search])
 
   function updateStage(id, stage) {
+    const deal = deals.find((item) => item.id === id)
+    if (deal && ['Won', 'Lost'].includes(stage)) {
+      setActions((previous) => previous.map((item) =>
+        item.module === 'Sales' && item.title.toLowerCase().includes(deal.name.toLowerCase())
+          ? { ...item, done: true, overdue: false }
+          : item,
+      ))
+    }
     setDeals((previous) => previous.map((deal) =>
       deal.id === id ? { ...deal, stage } : deal,
     ))

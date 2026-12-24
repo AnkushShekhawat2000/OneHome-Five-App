@@ -1,86 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Button } from '../components/ui.jsx'
+import { useWorkspace } from '../context/WorkspaceContext.jsx'
 import './Projects.css'
-
-const initialProjects = [
-  {
-    id: 1,
-    name: 'Website Redesign',
-    client: 'Acme Technologies',
-    lead: 'Maya Lin',
-    status: 'In Progress',
-    description: 'Marketing site refresh with new pricing architecture and checkout flow.',
-    tasks: [
-      { id: 1, name: 'Audit existing pages & sitemap', assignee: 'Maya Lin', waiting: '', due: '10 Dec', status: 'Completed' },
-      { id: 2, name: 'Design homepage wireframes', assignee: 'Rohan Das', waiting: '', due: '14 Dec', status: 'Completed' },
-      { id: 3, name: 'Develop login page', assignee: 'Karan Bedi', waiting: '', due: '18 Dec', status: 'Completed' },
-      { id: 4, name: 'Integrate payment gateway', assignee: 'Karan Bedi', waiting: '', due: '21 Dec', status: 'Completed' },
-      { id: 5, name: 'Update hero section copy & screenshot', assignee: 'Maya Lin', waiting: 'Us', due: '24 Dec', status: 'Todo' },
-      { id: 6, name: 'Final homepage design sign-off', assignee: 'Rahul Sharma', waiting: 'Client', due: '25 Dec', status: 'Review' },
-      { id: 7, name: 'Complete cross-browser testing', assignee: 'Neha Kulkarni', waiting: '', due: '30 Dec', status: 'Todo' },
-      { id: 8, name: 'Production launch & analytics check', assignee: 'Alex Morgan', waiting: '', due: '8 Jan', status: 'Todo' },
-    ],
-  },
-  {
-    id: 2,
-    name: 'Mobile App v2',
-    client: 'TechCorp',
-    lead: 'Maya Lin',
-    status: 'Review',
-    description: 'Mobile application redesign and feature improvements.',
-    tasks: [
-      { id: 9, name: 'Research user requirements', assignee: 'Maya Lin', waiting: '', due: '12 Dec', status: 'Completed' },
-      { id: 10, name: 'Create app wireframes', assignee: 'Rohan Das', waiting: '', due: '16 Dec', status: 'Completed' },
-      { id: 11, name: 'Build dashboard screens', assignee: 'Karan Bedi', waiting: '', due: '20 Dec', status: 'Completed' },
-      { id: 12, name: 'API integration testing', assignee: 'Neha Kulkarni', waiting: 'Us', due: '27 Dec', status: 'Todo' },
-      { id: 13, name: 'Client app approval', assignee: 'Rahul Sharma', waiting: 'Client', due: '30 Dec', status: 'Review' },
-    ],
-  },
-  {
-    id: 3,
-    name: 'Analytics Dashboard',
-    client: 'Nova Solutions',
-    lead: 'Alex Morgan',
-    status: 'Completed',
-    description: 'Business intelligence and analytics dashboard.',
-    tasks: [
-      { id: 14, name: 'Data research', assignee: 'Alex Morgan', waiting: '', due: '10 Dec', status: 'Completed' },
-      { id: 15, name: 'Dashboard UI development', assignee: 'Maya Lin', waiting: '', due: '14 Dec', status: 'Completed' },
-      { id: 16, name: 'Final QA and delivery', assignee: 'Neha Kulkarni', waiting: '', due: '20 Dec', status: 'Completed' },
-    ],
-  },
-  {
-    id: 4,
-    name: 'Fleet Dispatch Portal',
-    client: 'Vertex Logistics',
-    lead: 'Maya Lin',
-    status: 'In Progress',
-    description: 'Fleet operations and dispatch management portal.',
-    tasks: [
-      { id: 17, name: 'Requirement gathering', assignee: 'Maya Lin', waiting: '', due: '18 Dec', status: 'Completed' },
-      { id: 18, name: 'Create dispatch interface', assignee: 'Rohan Das', waiting: 'Us', due: '28 Dec', status: 'Todo' },
-      { id: 19, name: 'Client review', assignee: 'Rahul Sharma', waiting: 'Client', due: '2 Jan', status: 'Todo' },
-    ],
-  },
-  {
-    id: 5,
-    name: 'Patient Booking Portal',
-    client: 'Lumen Health',
-    lead: 'Alex Morgan',
-    status: 'Review',
-    description: 'Online patient appointment booking portal.',
-    tasks: [
-      { id: 20, name: 'Design booking flow', assignee: 'Alex Morgan', waiting: '', due: '18 Dec', status: 'Completed' },
-      { id: 21, name: 'Develop booking interface', assignee: 'Karan Bedi', waiting: 'Us', due: '28 Dec', status: 'Todo' },
-      { id: 22, name: 'Client feedback', assignee: 'Rahul Sharma', waiting: 'Client', due: '2 Jan', status: 'Todo' },
-    ],
-  },
-]
 
 const filters = ['All', 'In Progress', 'Review', 'Completed']
 
 function Projects() {
-  const [projects, setProjects] = useState(initialProjects)
+  const { projects, setProjects, setActions } = useWorkspace()
   const [selectedId, setSelectedId] = useState(1)
   const [activeFilter, setActiveFilter] = useState('All')
   const [search, setSearch] = useState('')
@@ -119,10 +45,23 @@ function Projects() {
   }
 
   function updateTaskStatus(taskId, status) {
-    setProjects((previous) => previous.map((project) => ({
-      ...project,
-      tasks: project.tasks.map((task) => task.id === taskId ? { ...task, status } : task),
-    })))
+    const taskName = projects.flatMap((project) => project.tasks).find((task) => task.id === taskId)?.name
+    if (status === 'Completed' && taskName) {
+      setActions((previous) => previous.map((item) =>
+        item.title === taskName ? { ...item, done: true } : item,
+      ))
+    }
+    setProjects((previous) => previous.map((project) => {
+      const tasks = project.tasks.map((task) => task.id === taskId ? { ...task, status } : task)
+      if (!tasks.some((task) => task.id === taskId)) return project
+      const completed = tasks.every((task) => task.status === 'Completed')
+      const inReview = tasks.some((task) => task.status === 'Review')
+      return {
+        ...project,
+        tasks,
+        status: completed ? 'Completed' : inReview ? 'Review' : 'In Progress',
+      }
+    }))
   }
 
   function createProject(event) {

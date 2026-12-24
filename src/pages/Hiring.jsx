@@ -1,15 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Button } from '../components/ui.jsx'
+import { useWorkspace } from '../context/WorkspaceContext.jsx'
 import './Hiring.css'
-
-const initialCandidates = [
-  { id: 1, name: 'Aman Verma', source: 'LinkedIn', position: 'React Developer', client: 'Acme Technologies', interview: '26 Dec', evaluation: 'Strong TypeScript & design systems portfolio. Technical round pending.', stage: 'Interview' },
-  { id: 2, name: 'Divya Menon', source: 'Referral', position: 'React Developer', client: 'Acme Technologies', interview: '—', evaluation: '4.5 yrs React + Vite experience; resume shortlisted for call.', stage: 'Screening' },
-  { id: 3, name: 'Siddharth Joshi', source: 'Wellfound', position: 'Backend Developer (Node.js)', client: 'TechCorp', interview: '19 Dec', evaluation: 'Cleared system design round. Waiting on signed offer letter.', stage: 'Selected' },
-  { id: 4, name: 'Priya Deshmukh', source: 'Portfolio', position: 'Senior Product Designer', client: 'Internal', interview: '—', evaluation: 'Clean enterprise SaaS case studies; ready for initial review.', stage: 'Applied' },
-  { id: 5, name: 'Raghav Khanna', source: 'LinkedIn', position: 'QA Automation Engineer', client: 'Lumen Health', interview: '25 Dec', evaluation: 'Playwright & accessibility testing background; panel scheduled.', stage: 'Interview' },
-  { id: 6, name: 'Tanvi Kapoor', source: 'Referral', position: 'React Developer', client: 'Acme Technologies', interview: '—', evaluation: 'Offer accepted; onboarding on 4 Jan 2027.', stage: 'Hired' },
-]
 
 const jobs = [
   { title: 'React Developer', department: 'Engineering', count: 3, client: 'Acme Technologies' },
@@ -30,7 +22,7 @@ function StatusBadge({ stage }) {
 }
 
 export default function Hiring() {
-  const [candidates, setCandidates] = useState(initialCandidates)
+  const { candidates, setCandidates } = useWorkspace()
   const [activeTab, setActiveTab] = useState('All')
   const [search, setSearch] = useState('')
   const [showModal, setShowModal] = useState(false)
