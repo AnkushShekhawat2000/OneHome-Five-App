@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Button } from '../components/ui.jsx'
 import './Hiring.css'
 
 const initialCandidates = [
@@ -102,10 +103,10 @@ export default function Hiring() {
             <h1>Hiring</h1>
             <p>{jobs.length} open roles · {candidates.length} candidates in pipeline</p>
           </div>
-          <button className="add-candidate-btn" type="button" onClick={() => setShowModal(true)}>
+          <Button className="add-candidate-btn" onClick={() => setShowModal(true)}>
             <span aria-hidden="true">＋</span>
             Add candidate
-          </button>
+          </Button>
         </div>
 
         <div className="job-card-grid">
@@ -270,8 +271,8 @@ export default function Hiring() {
                 </select>
               </div>
               <div className="hiring-modal-actions">
-                <button type="button" className="hiring-cancel-btn" onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="hiring-save-btn">Add candidate</button>
+                <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
+                <Button type="submit">Add candidate</Button>
               </div>
             </form>
           </div>

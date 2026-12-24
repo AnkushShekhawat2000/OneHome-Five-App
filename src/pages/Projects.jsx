@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Button } from '../components/ui.jsx'
 import './Projects.css'
 
 const initialProjects = [
@@ -169,9 +170,9 @@ function Projects() {
             <h1>Projects</h1>
             <p>{projects.length} projects <span className="dot-separator">·</span>{completedTasks} of {totalTasks} tasks completed</p>
           </div>
-          <button className="primary-btn" type="button" onClick={() => setShowProjectModal(true)}>
+          <Button onClick={() => setShowProjectModal(true)}>
             <span>＋</span> Create project
-          </button>
+          </Button>
         </div>
 
         <div className="projects-toolbar">
@@ -318,8 +319,8 @@ function Projects() {
             <label>Description</label>
             <textarea placeholder="Describe the project..." value={projectForm.description} onChange={(event) => setProjectForm({ ...projectForm, description: event.target.value })} />
             <div className="modal-actions">
-              <button type="button" className="cancel-btn" onClick={() => setShowProjectModal(false)}>Cancel</button>
-              <button className="primary-btn" type="submit">Create project</button>
+              <Button variant="secondary" onClick={() => setShowProjectModal(false)}>Cancel</Button>
+              <Button type="submit">Create project</Button>
             </div>
           </form>
         </div>
@@ -344,8 +345,8 @@ function Projects() {
             <label>Due date</label>
             <input type="date" value={taskForm.due} onChange={(event) => setTaskForm({ ...taskForm, due: event.target.value })} />
             <div className="modal-actions">
-              <button type="button" className="cancel-btn" onClick={() => setShowTaskModal(false)}>Cancel</button>
-              <button className="primary-btn" type="submit">Add task</button>
+              <Button variant="secondary" onClick={() => setShowTaskModal(false)}>Cancel</Button>
+              <Button type="submit">Add task</Button>
             </div>
           </form>
         </div>

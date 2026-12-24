@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Button } from '../components/ui.jsx'
 import './Sales.css'
 
 const initialDeals = [
@@ -90,10 +91,10 @@ export default function Sales() {
             <h1>Sales</h1>
             <p>Potential deals and expansion opportunities across new prospects and existing clients.</p>
           </div>
-          <button className="add-deal-btn" type="button" onClick={() => setShowModal(true)}>
+          <Button className="add-deal-btn" onClick={() => setShowModal(true)}>
             <span aria-hidden="true">＋</span>
             Add deal
-          </button>
+          </Button>
         </div>
 
         <div className="sales-stats">
@@ -287,8 +288,8 @@ export default function Sales() {
                 </select>
               </div>
               <div className="sales-modal-actions">
-                <button type="button" className="sales-cancel-btn" onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="sales-save-btn">Create deal</button>
+                <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
+                <Button type="submit">Create deal</Button>
               </div>
             </form>
           </div>

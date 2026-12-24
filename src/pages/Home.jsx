@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Button } from '../components/ui.jsx'
 import './Home.css'
 
 const initialActions = [
@@ -237,8 +238,8 @@ function AddActionModal({ onClose, onAdd }) {
             </div>
           </div>
           <div className="modal-actions">
-            <button type="button" className="cancel-button" onClick={onClose}>Cancel</button>
-            <button type="submit" className="primary-button">Add action item</button>
+            <Button variant="secondary" onClick={onClose}>Cancel</Button>
+            <Button type="submit">Add action item</Button>
           </div>
         </form>
       </div>
@@ -308,9 +309,9 @@ export default function Home() {
             <h1>Good morning, Alex</h1>
             <p>Thursday, December 24 · Daily attention across 5 modules</p>
           </div>
-          <button className="primary-button add-action-button" type="button" onClick={() => setShowModal(true)}>
+          <Button className="add-action-button" onClick={() => setShowModal(true)}>
             + Add action item
-          </button>
+          </Button>
         </header>
 
         <section className="call-banner">

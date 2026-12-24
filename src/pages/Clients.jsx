@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Button, StatusTag } from '../components/ui.jsx'
 import './Clients.css'
 
 const initialClients = [
@@ -91,13 +93,12 @@ function formatCurrency(amount) {
 }
 
 function StatusBadge({ status }) {
-  const statusClass = status.toLowerCase().replace(' ', '-')
-  return (
-    <span className={`client-status ${statusClass}`}>
-      <span className="status-dot" />
-      {status}
-    </span>
-  )
+  const tone = status === 'Active'
+    ? 'success'
+    : status === 'At Risk'
+      ? 'danger'
+      : 'secondary'
+  return <StatusTag tone={tone}>{status}</StatusTag>
 }
 
 function ClientAvatar({ client }) {
@@ -109,6 +110,7 @@ function ClientAvatar({ client }) {
 }
 
 export default function Clients() {
+  const navigate = useNavigate()
   const [clients, setClients] = useState(initialClients)
   const [activeFilter, setActiveFilter] = useState('All clients')
   const [search, setSearch] = useState('')
@@ -177,9 +179,9 @@ export default function Clients() {
             <h1>Clients</h1>
             <p>Select any client to open their unified 360° call brief across modules.</p>
           </div>
-          <button className="add-client-btn" type="button" onClick={() => setShowAddModal(true)}>
+          <Button className="add-client-btn" onClick={() => setShowAddModal(true)}>
             <span>＋</span> Add client
-          </button>
+          </Button>
         </div>
 
         <div className="clients-toolbar">
@@ -232,7 +234,7 @@ export default function Clients() {
                   <td className="message-date">{client.message}</td>
                   <td><StatusBadge status={client.status} /></td>
                   <td>
-                    <button className="open-360-btn" type="button" onClick={() => setSelectedClient(client)}>
+                    <button className="open-360-btn" type="button" onClick={() => navigate(`/clients/${client.id}`)}>
                       Open 360°<span>↗</span>
                     </button>
                   </td>
@@ -279,8 +281,8 @@ export default function Clients() {
               <label htmlFor="client-location">Location</label>
               <input id="client-location" name="location" value={newClient.location} onChange={updateField} placeholder="City, Country" />
               <div className="modal-actions">
-                <button type="button" className="cancel-btn" onClick={() => setShowAddModal(false)}>Cancel</button>
-                <button type="submit" className="save-client-btn">Add client</button>
+                <Button variant="secondary" onClick={() => setShowAddModal(false)}>Cancel</Button>
+                <Button type="submit">Add client</Button>
               </div>
             </form>
           </div>

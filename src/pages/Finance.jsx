@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Button } from '../components/ui.jsx'
 import './Finance.css'
 
 const initialInvoices = [
@@ -86,9 +87,9 @@ function Finance() {
             <h1>Finance</h1>
             <p>Track invoices, collected revenue, and payments waiting on clients.</p>
           </div>
-          <button className="create-invoice-btn" type="button" onClick={() => setShowModal(true)}>
+          <Button className="create-invoice-btn" onClick={() => setShowModal(true)}>
             <span>＋</span> Create invoice
-          </button>
+          </Button>
         </div>
 
         <div className="finance-stats">
@@ -230,8 +231,8 @@ function Finance() {
                 </div>
               </div>
               <div className="modal-actions">
-                <button type="button" className="cancel-btn" onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="save-invoice-btn">Create invoice</button>
+                <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
+                <Button type="submit">Create invoice</Button>
               </div>
             </form>
           </div>
