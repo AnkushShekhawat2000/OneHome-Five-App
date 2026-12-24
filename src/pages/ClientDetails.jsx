@@ -1,14 +1,54 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button, StatusTag } from '../components/ui.jsx'
 import './ClientDetails.css'
 
-const client = {
+const techCorpClient = {
   name: 'TechCorp',
   contact: 'Amit Kapoor',
   role: 'Director of Engineering',
   email: 'amit@techcorp.io',
   phone: '+91 98112 77041',
+}
+
+const acmeClient = {
+  name: 'Acme Technologies',
+  contact: 'Rahul Sharma',
+  role: 'VP Product',
+  email: 'rahul@acme.com',
+  phone: '+91 98765 43210',
+}
+
+const novaClient = {
+  name: 'Nova Solutions',
+  contact: 'Priya Nair',
+  role: 'Operations Director',
+  email: 'priya@novasolutions.in',
+  phone: '+91 98765 67890',
+}
+
+const vertexClient = {
+  name: 'Vertex Logistics',
+  contact: 'Vikram Mehta',
+  role: 'COO',
+  email: 'v.mehta@vertexlog.in',
+  phone: '+91 98765 11111',
+}
+
+const lumenClient = {
+  name: 'Lumen Health',
+  contact: 'Ananya Rao',
+  role: 'Program Director',
+  email: 'ananya@lumenhealth.co',
+  phone: '+91 98765 22222',
+}
+
+const clientProfiles = {
+  1: acmeClient,
+  2: techCorpClient,
+  3: novaClient,
+  4: vertexClient,
+  5: lumenClient,
 }
 
 const projects = [
@@ -76,11 +116,15 @@ function SectionCard({ title, count, children, onView }) {
 export default function ClientDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const client = clientProfiles[id] ?? techCorpClient
   const [activeTab, setActiveTab] = useState('Overview')
   const [completed, setCompleted] = useState([1])
   const [showMessage, setShowMessage] = useState(false)
+  const [messageMode, setMessageMode] = useState('log')
   const [messageText, setMessageText] = useState('')
+  const [callStarted, setCallStarted] = useState(false)
   const [messageList, setMessageList] = useState(initialMessages)
+  const [lastClientMessage] = useState(initialMessages[0])
   const [search, setSearch] = useState('')
 
   const waitingUs = useMemo(
@@ -91,6 +135,26 @@ export default function ClientDetails() {
     () => checklist.filter((item) => item.type === 'client' && !completed.includes(item.id)).length,
     [completed],
   )
+
+  useEffect(() => {
+    function handleEscape(event) {
+      if (event.key === 'Escape') setShowMessage(false)
+    }
+    if (showMessage) window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [showMessage])
+
+  function openLogMessage() {
+    setMessageMode('log')
+    setMessageText('')
+    setShowMessage(true)
+  }
+
+  function openReply() {
+    setMessageMode('reply')
+    setMessageText(`Hi ${client.contact}, `)
+    setShowMessage(true)
+  }
 
   function toggleTask(taskId) {
     setCompleted((previous) => previous.includes(taskId)
@@ -167,6 +231,15 @@ export default function ClientDetails() {
     const filteredMessages = messageList.filter((message) =>
       `${message.sender} ${message.message} ${message.project}`.toLowerCase().includes(search.toLowerCase()),
     )
+    if (filteredMessages.length === 0) {
+      return (
+        <div className="messages-empty">
+          <span>⌕</span>
+          <strong>No messages found</strong>
+          <p>Try another search term.</p>
+        </div>
+      )
+    }
     return (
       <div className="messages-list">
         {filteredMessages.map((message, index) => (
@@ -188,7 +261,7 @@ export default function ClientDetails() {
       <div className="client-detail-main">
         <header className="client-detail-header">
           <div className="client-identity">
-            <div className="client-detail-avatar">T</div>
+            <div className="client-detail-avatar">{client.name.charAt(0)}</div>
             <div>
               <div className="client-name-row"><h1>{client.name}</h1><StatusTag tone="success">Active</StatusTag></div>
               <div className="client-subtitle">
@@ -200,17 +273,17 @@ export default function ClientDetails() {
           </div>
           <div className="client-header-actions">
             <Button variant="secondary" onClick={() => navigate('/clients')}>‹ All clients</Button>
-            <Button onClick={() => setShowMessage(true)}>＋ Log message</Button>
+            <Button onClick={openLogMessage}>＋ Log message</Button>
           </div>
         </header>
 
         <section className="last-message">
           <div className="last-message-top">
-            <div><span className="last-message-label">Last message from client</span><span className="message-source">{messageList[0].source} · {messageList[0].date} · {messageList[0].project}</span></div>
-            <Button variant="secondary" onClick={() => setShowMessage(true)}>Reply</Button>
+            <div><span className="last-message-label">Last message from client</span><span className="message-source">{lastClientMessage.source} · {lastClientMessage.date} · {lastClientMessage.project}</span></div>
+            <Button variant="secondary" onClick={openReply}>Reply</Button>
           </div>
-          <blockquote>“{messageList[0].message}”</blockquote>
-          <p className="message-author">— {messageList[0].sender}, {client.role}</p>
+          <blockquote>“{lastClientMessage.message}”</blockquote>
+          <p className="message-author">— {lastClientMessage.sender}, {client.role}</p>
         </section>
 
         <div className="client-detail-stats">
@@ -219,6 +292,16 @@ export default function ClientDetails() {
           <div><span>Unpaid invoices</span><strong>₹85,000</strong></div>
           <div><span>Open deal pipeline</span><strong>₹1,50,000</strong></div>
         </div>
+
+        <section className="call-prep-banner">
+          <div>
+            <span>Next call · Today, 3:30 PM</span>
+            <strong>{callStarted ? 'Call started' : `${completed.length}/${checklist.length} checklist items ready`}</strong>
+          </div>
+          <Button onClick={() => setCallStarted((started) => !started)}>
+            {callStarted ? 'End call' : 'Start call'}
+          </Button>
+        </section>
 
         <nav className="client-detail-tabs">
           {tabs.map((tab) => (
@@ -274,7 +357,7 @@ export default function ClientDetails() {
           if (event.target === event.currentTarget) setShowMessage(false)
         }}>
           <div className="client-message-modal">
-            <div className="client-message-modal-header"><div><h2>Log a message</h2><p>Record a communication with {client.name}</p></div><button type="button" onClick={() => setShowMessage(false)}>×</button></div>
+            <div className="client-message-modal-header"><div><h2>{messageMode === 'reply' ? 'Reply to client' : 'Log a message'}</h2><p>Record a communication with {client.name}</p></div><button type="button" onClick={() => setShowMessage(false)}>×</button></div>
             <form onSubmit={sendMessage}>
               <label htmlFor="logged-client">Client</label>
               <input id="logged-client" value={client.name} disabled />

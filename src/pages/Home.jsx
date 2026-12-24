@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui.jsx'
 import './Home.css'
 
@@ -124,7 +125,7 @@ function formatCount(value) {
   return String(value).padStart(2, '0')
 }
 
-function ActionCard({ item, onDone, onNudge }) {
+function ActionCard({ item, onDone, onNudge, onBrief, nudged }) {
   return (
     <article className="action-card">
       <div className="action-card-top">
@@ -148,12 +149,12 @@ function ActionCard({ item, onDone, onNudge }) {
           {item.waitingFor === 'us' ? 'Owner:' : 'Awaiting:'} {item.owner}
         </span>
         <div className="action-buttons">
-          <button className="brief-button" type="button" onClick={() => alert(`Action brief: ${item.title}`)}>
+          <button className="brief-button" type="button" onClick={() => onBrief(item)}>
             Brief
           </button>
           {item.waitingFor === 'client' && (
             <button className="nudge-button" type="button" onClick={() => onNudge(item)}>
-              ↗ Nudge
+              {nudged ? '✓ Nudged' : '↗ Nudge'}
             </button>
           )}
           <button className="done-button" type="button" onClick={() => onDone(item.id)}>
@@ -248,7 +249,9 @@ function AddActionModal({ onClose, onAdd }) {
 }
 
 export default function Home() {
+  const navigate = useNavigate()
   const [actions, setActions] = useState(initialActions)
+  const [nudgedIds, setNudgedIds] = useState([])
   const [calls] = useState(initialCalls)
   const [activeTab, setActiveTab] = useState('All open')
   const [search, setSearch] = useState('')
@@ -289,7 +292,20 @@ export default function Home() {
   }
 
   function handleNudge(item) {
-    alert(`Follow-up reminder created for ${item.client}: ${item.title}`)
+    setNudgedIds((previous) => previous.includes(item.id) ? previous : [...previous, item.id])
+  }
+
+  function handleBrief(item) {
+    const clientId = item.client === 'Acme Technologies'
+      ? 1
+      : item.client === 'TechCorp'
+        ? 2
+        : item.client === 'Nova Solutions'
+          ? 3
+          : item.client === 'Vertex Logistics'
+            ? 4
+            : 5
+    navigate(`/clients/${clientId}`)
   }
 
   const tabs = [
@@ -322,7 +338,7 @@ export default function Home() {
               <p>With Rahul Sharma (VP Product) at Today, 12:00 PM. Review the latest message and all module updates before joining.</p>
             </div>
           </div>
-          <button className="prepare-button" type="button" onClick={() => alert('Open Acme Technologies client 360° page')}>
+          <button className="prepare-button" type="button" onClick={() => navigate('/clients/1')}>
             ◉ Prepare for call →
           </button>
         </section>
@@ -371,7 +387,7 @@ export default function Home() {
               {filteredActions.filter((item) => !item.done && item.waitingFor === 'us').length === 0 ? (
                 <div className="column-empty">No tasks waiting on your team.</div>
               ) : filteredActions.filter((item) => !item.done && item.waitingFor === 'us').map((item) => (
-                <ActionCard key={item.id} item={item} onDone={handleDone} onNudge={handleNudge} />
+                <ActionCard key={item.id} item={item} onDone={handleDone} onNudge={handleNudge} onBrief={handleBrief} nudged={nudgedIds.includes(item.id)} />
               ))}
             </div>
           )}
@@ -385,7 +401,7 @@ export default function Home() {
               {filteredActions.filter((item) => !item.done && item.waitingFor === 'client').length === 0 ? (
                 <div className="column-empty">No pending client responses.</div>
               ) : filteredActions.filter((item) => !item.done && item.waitingFor === 'client').map((item) => (
-                <ActionCard key={item.id} item={item} onDone={handleDone} onNudge={handleNudge} />
+                <ActionCard key={item.id} item={item} onDone={handleDone} onNudge={handleNudge} onBrief={handleBrief} nudged={nudgedIds.includes(item.id)} />
               ))}
             </div>
           )}
@@ -417,7 +433,7 @@ export default function Home() {
           </div>
           <div className="upcoming-list">
             {calls.map((call) => (
-              <button className="upcoming-card" type="button" key={call.id} onClick={() => alert(`Open ${call.client} client 360° page`)}>
+              <button className="upcoming-card" type="button" key={call.id} onClick={() => navigate(`/clients/${call.id}`)}>
                 <div><strong>{call.client}</strong><p>{call.contact} · {call.time}</p></div>
                 <span>{call.minutes <= 30 ? `In ${call.minutes} min` : call.time} →</span>
               </button>

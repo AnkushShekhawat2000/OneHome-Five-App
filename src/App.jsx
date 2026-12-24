@@ -6,7 +6,6 @@ import Clients from './pages/Clients.jsx'
 import Finance from './pages/Finance.jsx'
 import Hiring from './pages/Hiring.jsx'
 import Sales from './pages/Sales.jsx'
-import DesignSystem from './pages/DesignSystem.jsx'
 import ClientDetails from './pages/ClientDetails.jsx'
 import './App.css'
 
@@ -21,7 +20,6 @@ function App() {
         <Route path="/finance" element={<Finance />} />
         <Route path="/hiring" element={<Hiring />} />
         <Route path="/sales" element={<Sales />} />
-        <Route path="/design-system" element={<DesignSystem />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

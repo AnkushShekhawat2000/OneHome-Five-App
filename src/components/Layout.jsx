@@ -8,7 +8,6 @@ const navigation = [
   { label: 'Finance', path: '/finance', icon: 'finance' },
   { label: 'Hiring', path: '/hiring', icon: 'hiring' },
   { label: 'Sales', path: '/sales', icon: 'sales' },
-  { label: 'Design System', path: '/design-system', icon: 'design' },
 ]
 
 function Icon({ name }) {
@@ -19,7 +18,6 @@ function Icon({ name }) {
     finance: <><rect x="3" y="6" width="18" height="14" rx="2" /><path d="M16 13h5M7 10h4M3 10h18M7 3h10" /></>,
     hiring: <><circle cx="12" cy="7" r="3" /><path d="M5 21v-3a7 7 0 0 1 14 0v3M18 8h3M19.5 6.5v3" /></>,
     sales: <><path d="M3 20V10M9 20V6M15 20v-7M21 20V3" /><path d="M3 20h18" /></>,
-    design: <><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18c-2 0-3-1-3-2.5 0-1.2.8-2.2 1.8-2.8.7-.4 1.2-1.1 1.2-1.9 0-1.5-1.2-2.7-2.7-2.7H6.5A3.5 3.5 0 0 1 3 7.5" /><circle cx="8" cy="8" r=".8" fill="currentColor" stroke="none" /><circle cx="12" cy="6.5" r=".8" fill="currentColor" stroke="none" /></>,
   }
 
   return (

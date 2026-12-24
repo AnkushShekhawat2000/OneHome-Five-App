@@ -103,6 +103,34 @@
 .client-detail-stats span { display: block; margin-bottom: 5px; color: #7b8493; font-size: 10px; }
 .client-detail-stats strong { font-size: 17px; letter-spacing: -0.4px; }
 
+.call-prep-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  background: #eff6ff;
+  padding: 12px 14px;
+}
+
+.call-prep-banner > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.call-prep-banner span {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.call-prep-banner strong {
+  color: #1e3a8a;
+  font-size: 12px;
+}
+
 .client-detail-tabs {
   display: flex;
   align-items: center;
@@ -181,6 +209,17 @@
 
 .message-search input:focus { border-color: #2864e8; }
 .messages-list { display: flex; flex-direction: column; }
+.messages-empty {
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.messages-empty span { color: #94a3b8; font-size: 22px; }
+.messages-empty strong { margin-top: 6px; color: #334155; font-size: 13px; }
+.messages-empty p { margin: 4px 0 0; color: #94a3b8; font-size: 11px; }
 .message-entry { display: flex; gap: 12px; border-bottom: 1px solid #edf0f2; padding: 15px 0; }
 .message-avatar { width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: #eaf0ff; color: #315db0; font-weight: 700; }
 .message-content { min-width: 0; }
