@@ -2,6 +2,11 @@
 
 OneHome ek unified business operations dashboard hai jo projects, clients, finance, hiring aur sales ko ek shared workspace mein manage karta hai. Is app ka aim daily attention items aur client-level information ko ek single, consistent interface mein dikhana hai.
 
+## Links
+
+- **Live Application:** [https://heartfelt-salmiakki-1ea98b.netlify.app/](https://heartfelt-salmiakki-1ea98b.netlify.app/)
+- **GitHub Repository:** [https://github.com/AnkushShekhawat2000/OneHome-Five-App](https://github.com/AnkushShekhawat2000/OneHome-Five-App)
+
 Built with **React 19**, **Vite 8**, aur **React Router 7**.
 
 ## Features
