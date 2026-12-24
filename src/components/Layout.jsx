@@ -38,11 +38,7 @@ function Layout() {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            <span />
-            <span />
-          </span>
-          <span className="brand-name">nexus</span>
+          <span className="brand-name">OneHome</span>
         </div>
 
         <nav className="sidebar-nav" aria-label="Main navigation">

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
-const STORAGE_KEY = 'nexus-workspace-state'
+const STORAGE_KEY = 'onehome-workspace-state'
+const LEGACY_STORAGE_KEY = 'nexus-workspace-state'
 
 const initialWorkspace = {
   projects: [
@@ -90,7 +91,7 @@ function cloneInitialState() {
 export function WorkspaceProvider({ children }) {
   const [workspace, setWorkspace] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY)
+      const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY)
       return saved ? { ...cloneInitialState(), ...JSON.parse(saved) } : cloneInitialState()
     } catch {
       return cloneInitialState()

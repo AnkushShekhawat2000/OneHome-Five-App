@@ -19,38 +19,8 @@
   height: 42px;
   display: flex;
   align-items: center;
-  gap: 10px;
   padding: 0 10px;
   margin-bottom: 14px;
-}
-
-.brand-mark {
-  position: relative;
-  width: 25px;
-  height: 25px;
-  display: inline-block;
-  transform: rotate(-8deg);
-}
-
-.brand-mark span {
-  position: absolute;
-  width: 11px;
-  height: 20px;
-  border-radius: 3px;
-  background: #25272b;
-}
-
-.brand-mark span:first-child {
-  left: 2px;
-  bottom: 1px;
-  transform: skewY(-25deg);
-}
-
-.brand-mark span:last-child {
-  right: 2px;
-  top: 1px;
-  transform: skewY(25deg);
-  background: #73777f;
 }
 
 .brand-name {
